@@ -23,8 +23,12 @@ def ordinary(j, label, legal):
     return 30 <= j < 70 and label in (1, 2) and legal > 1
 
 
-def adjust(line, j, label, left, raw, styled, typical):
-    """Rows in REDUCTIONS order. Only fast players have a discount."""
+def candidate_reduction(line):
+    return 50 if (line["base"], line["inc"]) in ((60, 0), (120, 1)) else 0
+
+
+def adjust(line, j, label, left, raw, styled, typical, reductions=REDUCTIONS):
+    """One row per reduction. Only fast players have a discount."""
     base, inc = line["base"], line["inc"]
     policy = clock_policy(line)
     bank = left - inc
@@ -33,21 +37,23 @@ def adjust(line, j, label, left, raw, styled, typical):
         # Unchanged fast_only long-think exception, including endgames.
         chosen = np.where(safe & (raw >= 3 * typical), np.maximum(styled, raw), styled)
     elif ordinary(j, label, line["turns"][j][1]):
-        shift = np.asarray(REDUCTIONS).reshape((-1,) + (1,) * (styled.ndim - 1)) / 100
+        shift = np.asarray(reductions).reshape((-1,) + (1,) * (styled.ndim - 1)) / 100
         chosen = styled + np.where(safe, shift * np.maximum(0, raw - styled), 0)
     else:
         chosen = styled
     return pressure_target(left, raw, chosen, base, inc, policy.start, policy.floor)
 
 
-def replay(model, line, labels, validation):
+def replay(model, line, labels, validation, reductions=None):
+    if reductions is None:
+        reductions = (candidate_reduction(line),)
     policy = clock_policy(line)
     typical = scale(model.knots, line["base"], line["inc"])
     clocks, styles, low = {}, {}, {}
     live16 = []
 
     def target(j, clock, raw, styled):
-        return adjust(line, j, labels[j], clock, raw, styled, typical)
+        return adjust(line, j, labels[j], clock, raw, styled, typical, reductions)
 
     def record(j, clock, spent, live, speed):
         side = j % 2
@@ -66,7 +72,7 @@ def replay(model, line, labels, validation):
         model,
         line,
         [735, int(validation), line["id"]],
-        [policy.budget] * len(REDUCTIONS),
+        [policy.budget] * len(reductions),
         adjust=target,
         record=record,
         return_flags=True,
@@ -124,7 +130,7 @@ def study(root, split, model, cuts):
         base, inc = game["base"], game["inc"]
         labels = contexts(game, line)
         _, flags, styles, history, live16, low = replay(
-            model, line, labels, split == "validation"
+            model, line, labels, split == "validation", REDUCTIONS
         )
         if not live16:
             continue

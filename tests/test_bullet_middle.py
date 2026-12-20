@@ -6,6 +6,39 @@ from importlib.util import find_spec
     find_spec("numpy") and find_spec("chess"), "needs research packages"
 )
 class BulletMiddleTests(unittest.TestCase):
+    def test_opening_probe_only_changes_one_plus_middle_clock_band(self):
+        from research.one_plus import OpeningProbe
+        from timing import Lookup, path
+
+        model = Lookup.load("models/enhanced.json")
+        probe = OpeningProbe(model, 5)
+        start = {
+            "base": 60,
+            "inc": 1,
+            "left": 60,
+            "ply": 2,
+            "entropy": 1.3,
+            "rating": 1500,
+        }
+        self.assertEqual(list(path("enhanced", **start))[1], "p0t2")
+        self.assertNotEqual(probe.weights(**start), model.weights(**start))
+        self.assertIs(probe.knots, model.knots)
+        for left in (30, 60, 64.99):
+            turn = start | {"left": left, "ply": 9}
+            self.assertEqual(
+                probe.weights(**turn), model.weights(**(turn | {"left": 65}))
+            )
+        for exception in (
+            {"ply": 10},
+            {"left": 29.99},
+            {"left": 65},
+            {"inc": 0, "left": 35},
+            {"base": 120},
+            {"inc": 2},
+        ):
+            turn = start | exception
+            self.assertEqual(probe.weights(**turn), model.weights(**turn))
+
     def test_boundaries_and_discounts(self):
         import numpy as np
 
@@ -49,7 +82,7 @@ class BulletMiddleTests(unittest.TestCase):
         import numpy as np
 
         from research.bullet import trace
-        from research.bullet_middle import replay
+        from research.bullet_middle import REDUCTIONS, replay
         from timing import Lookup
 
         model = Lookup.load("models/enhanced.json")
@@ -64,11 +97,20 @@ class BulletMiddleTests(unittest.TestCase):
             }
             labels = [0] * 10 + [2, 3, 1] * 25
             banks, _, _, reference, stats = trace(model, line, labels)
-            summary, flags, _, history, _, _ = replay(model, line, labels, True)
+            summary, flags, _, history, _, _ = replay(
+                model, line, labels, True, REDUCTIONS
+            )
+            selected, outcomes, _, clocks, _, _ = replay(model, line, labels, True)
+            row = REDUCTIONS.index(0 if (base, inc) == (60, 1) else 50)
+            np.testing.assert_array_equal(selected[0], summary[row])
+            np.testing.assert_array_equal(outcomes[:, 0], flags[:, row])
             np.testing.assert_array_equal(summary[0], stats)
             np.testing.assert_array_equal(flags[:, 0], reference)
             for side in (0, 1):
                 recorded = np.stack(history[side])
+                np.testing.assert_array_equal(
+                    np.stack(clocks[side])[:, 0], recorded[:, row]
+                )
                 np.testing.assert_array_equal(recorded[:, 0], banks[:-1][side::2])
                 np.testing.assert_array_equal(recorded[:15, -1], recorded[:15, 0])
                 self.assertTrue((recorded[15, -1] < recorded[15, 0]).any())

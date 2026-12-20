@@ -32,6 +32,8 @@ Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byt
 
 [Bullet middlegame timing](BULLET_MIDDLE.md) tests smaller speed discounts on ordinary decisions and explains why 1+1 needs separate treatment.
 
+[1+1 opening clocks](ONE_PLUS.md) traces the early time loss to the timing table and tests how much of the gap it explains.
+
 ## Try a personality
 
 Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.
