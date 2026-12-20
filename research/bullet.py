@@ -21,17 +21,20 @@ FAST = VARIANTS.index("fast_only")
 CONTROLS = ("60+0", "60+1", "120+1")
 
 
-def sample(root):
+def sample(root, split="validation"):
     return [
         (i, g)
-        for i, g in enumerate(observe(root, "validation"))
+        for i, g in enumerate(observe(root, split))
         if tier(g["base"], g["inc"])[0] == "bullet"
     ]
 
 
-def lines(root):
-    with (root / "bullet-replay.jsonl").open() as f:
-        for i, ((original, game), row) in enumerate(zip(sample(root), f, strict=True)):
+def lines(root, split="validation"):
+    stem = "bullet" if split == "validation" else "bullet-calibration"
+    with (root / (stem + "-replay.jsonl")).open() as f:
+        for i, ((original, game), row) in enumerate(
+            zip(sample(root, split), f, strict=True)
+        ):
             line = json.loads(row)
             assert i == line["id"] and all(
                 line[k] == game[k] for k in ("ratings", "base", "inc")
@@ -82,12 +85,10 @@ def trace(model, line, labels):
     return np.stack(banks), np.stack(completed), styles, flags[:, FAST], summary[FAST]
 
 
-def same_clock(model, line, j, label, left):
-    """All histogram outcomes at the actual human pre-move clock, with no new draw."""
+def histogram(model, line, j, left):
     base, inc = line["base"], line["inc"]
     h, legal = line["turns"][j]
     typical = scale(model.knots, base, inc)
-    policy = clock_policy(line)
     weights = (
         np.array(
             model.weights(
@@ -104,6 +105,15 @@ def same_clock(model, line, j, label, left):
     )
     draws = np.array(RATIOS) * typical
     draws[0] = 0.15
+    return draws, weights
+
+
+def same_clock(model, line, j, label, left):
+    """All histogram outcomes at the actual human pre-move clock, with no new draw."""
+    base, inc = line["base"], line["inc"]
+    typical = scale(model.knots, base, inc)
+    policy = clock_policy(line)
+    draws, weights = histogram(model, line, j, left)
     raw = np.broadcast_to(draws, (len(VARIANTS), 3, len(draws)))
     styled = raw * np.array(list(SPEEDS.values())[:3])[None, :, None]
     chosen = targets(label, left - inc, base, raw, styled, typical)[FAST]
