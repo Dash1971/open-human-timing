@@ -34,7 +34,7 @@ HEAD = {
     "metrics": "control policy mode human_low simulated_low human_expiries_lt5 expected_lt5 expected_all w1 sd_error clock_w1 path_w1 path_sd_error floor_expiry target_expiry",
     "phases": "control policy mode phase human_moves live_moves human_mean human_sd live_mean live_sd w1 sd_error observed_mean observed_sd",
     "personalities": "control policy mode style human_side own_flag opponent_flag own10 own50 mean_clock16 w1 sd_error",
-    "pace": "control policy mode pace lower_seconds upper_seconds human_sides human_flags human_rate simulated_sides simulated_flags simulated_rate",
+    "pace": "control policy mode pace lower_seconds upper_seconds human_sides human_flags human_rate simulated_sides simulated_flags simulated_rate human_reached_under5 simulated_reached_under5 simulated_rate50",
     "matchups": "control policy mode white black games white_flags black_flags",
     "latency": "control policy mode processing style human_side side_flag cost_expiry",
     "horizons": "control policy mode extra_moves human game_rate",
@@ -88,6 +88,7 @@ def compare_moves(b, config, guard, f, bill, expired, turns, out, key):
     # Independent rollout with an observer for completed moves up to the first flag.
     desired = candidate(b, config)
     live = np.full_like(bill, -1.0)
+    pressure = np.zeros((len(f), 2, f.shape[1]), dtype=bool)
 
     def trace(ix, left):
         target = desired(ix, left)
@@ -95,6 +96,8 @@ def compare_moves(b, config, guard, f, bill, expired, turns, out, key):
         debit = np.maximum(COST + 0.05, t)
         j = b.j[ix, None]
         stop = f[b.id[ix]]
+        if j[0, 0] >= 30:
+            pressure[b.id[ix], j[0, 0] % 2] |= ((stop < 0) | (j <= stop)) & (left < 5)
         live[ix] = np.where((stop < 0) | (j < stop), debit, -1.0)
         return target
 
@@ -125,10 +128,10 @@ def compare_moves(b, config, guard, f, bill, expired, turns, out, key):
         for k in range(5):
             sample = bill[mask[:, None] & ~expired & (b.speeds[b.j % 2] == k)]
             per_style[k].append(phase_error(h, sample))
-    return np.mean(paths, axis=0), np.mean(per_style, axis=1)
+    return np.mean(paths, axis=0), np.mean(per_style, axis=1), pressure
 
 
-def pace(b, cut, checks, f, out, key):
+def pace(b, cut, checks, f, out, key, pressure, extended):
     # Checkpoint after both sides have completed 16 moves.
     keep = b.turns - b.flags >= 30
     h = np.array([g["cs"][30:32] for g in b.records if len(g["cs"]) >= 32]) / 100
@@ -142,6 +145,12 @@ def pace(b, cut, checks, f, out, key):
     )
     assert (hc >= 0).sum() == keep.sum() * 2
     assert loss.sum() == np.sum(f[keep] >= 30)
+    human_low = np.zeros((len(f), 2), dtype=bool)
+    near = (b.j >= 30) & (b.left[:, 0] < 5)
+    human_low[b.id[near], b.j[near] % 2] = True
+    if extended is not None:
+        after = extended[keep, None, :]
+        later = (after >= 30) & (after % 2 == np.arange(2)[None, :, None])
     for i, name in enumerate(STYLES):
         a = hc == i
         z = (yc == i) & eligible
@@ -157,6 +166,9 @@ def pace(b, cut, checks, f, out, key):
                 z.sum(),
                 loss[z].sum(),
                 loss[z].mean() if z.any() else "",
+                human_low[keep][a].sum(),
+                pressure[keep][z].sum(),
+                later[z].mean() if extended is not None and z.any() else "",
             ]
         )
 
@@ -220,7 +232,7 @@ def run(b, extra, cut, broad, out, name, config):
         assert np.array_equal(horizon(0), f)
         for k in [0, 2, 5, 10, 20, 50] if extra is not None else [0]:
             out["horizons"].append([*mode, k, b.flags.mean(), (horizon(k) >= 0).mean()])
-        path, style = compare_moves(
+        path, style, pressure = compare_moves(
             b, config, guard, f, bill, expired, turns, out, mode
         )
         floor = ((f >= 0) & (last <= COST + 0.05)).mean()
@@ -228,7 +240,9 @@ def run(b, extra, cut, broad, out, name, config):
         out["metrics"].append(
             [*mode, *stats[2:], *path, floor, (f >= 0).mean() - floor]
         )
-        pace(b, cut, checks, f, out, mode)
+        pace(
+            b, cut, checks, f, out, mode, pressure, full if extra is not None else None
+        )
         one_side(b, policy, guard, out, mode)
         for lo, hi in [(0, 2), (2, 5), (5, 10), (10, 30), (30, 60), (60, np.inf)]:
             h = b.left[b.actual]

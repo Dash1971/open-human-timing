@@ -2,6 +2,8 @@
 
 **Read the illustrated reports** · [Human time use](human.pdf) · [Design and evaluation](model.pdf)
 
+[Clock reserve study](reserve/) · [Five-page report](reserve.pdf) · [How to reproduce](reserve/METHODS.md)
+
 [Follow-up on Bullet flags](bullet/) · [Illustrated results](bullet.pdf)
 
 For interactive control selectors download [human.html](human.html) or [model.html](model.html) and open locally in any modern browser. Both work offline. The [evaluation plan](PLAN.md) preceded fitting. The [frozen model and development results](https://github.com/Dash1971/open-human-timing/commit/447cf83102b86e4a136aa758fd19c8a95979f574) preceded scoring May and June. This is a research release. Neither app was modified.

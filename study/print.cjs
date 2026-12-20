@@ -1,4 +1,4 @@
-// Optional PDF copies and responsive checks for these two local reports.
+// Optional PDF copies and responsive checks for these local reports.
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 (async function printReports(){
   const browser = await chromium.launch({channel: 'chrome', headless: true});
   try {
-    for (const name of (process.argv[2]==='bullet' ? ['bullet'] : ['human','model'])) {
+    for (const name of (['bullet','reserve'].includes(process.argv[2]) ? [process.argv[2]] : ['human','model'])) {
       const page = await browser.newPage({viewport:{width: 1000, height: 1250}});
       const errors = [];
       page.on('pageerror', e => errors.push(String(e)));

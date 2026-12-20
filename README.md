@@ -14,6 +14,12 @@ The new 73 KB table improved the combined score on 405 unseen games by **26.6%**
 
 Use the shared [v2 table](models/rhythm.json) in [JavaScript](rhythm.mjs), [Dart](rhythm.dart) or [Python](rhythm.py). The [integration examples](study/README.md#use-the-model) cover the five speed settings and elapsed time. For interactive charts, download [the human study](study/human.html) and [the model study](study/model.html) using GitHub’s raw file download and open them locally. These files work offline.
 
+## Letting the clock run out
+
+[Five-page report](study/reserve.pdf) · [Interactive comparisons](study/reserve.html) · [All 11 controls and five personalities](study/reserve/) · [Data and methods](study/reserve/METHODS.md)
+
+We compared a 100 ms reserve with genuine clock expiry in 1,118 human games. In 1+1, either player flagged in **44.1%** of human games, **0%** of protected replays and **24.9%** of uncapped replays. The earlier pressure trial raised that to **34.8%** but pushed the slowest starters above the human rate. The fastest starters rarely reached the final seconds. This is an offline study. The library still protects the last 100 ms by default.
+
 ## Bullet under pressure
 
 [Illustrated follow-up](study/bullet.pdf) · [Interactive charts](study/bullet.html) · [Results, code and data](study/bullet/)
