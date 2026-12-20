@@ -18,7 +18,7 @@ from research.sample import EXTRA, TRAIN
 CONTROLS = TRAIN + EXTRA
 
 
-def collect(root, month, *, bullet=False, previous=None, record_ids=False):
+def collect(root, month, *, bullet=False, previous=None, record_ids=False, quotas=None):
     src = root / f"{month}.zst"
     assert src.stat().st_size == 16777216
     digest = hashlib.sha256(src.read_bytes()).hexdigest()
@@ -41,6 +41,8 @@ def collect(root, month, *, bullet=False, previous=None, record_ids=False):
     )
     if bullet and int(month[-2:]) % 3:
         limits = {"60+1": 24}
+    if quotas is not None:
+        limits = quotas
     ids = []
     data = subprocess.run(["zstd", "-dc", src], capture_output=True, check=False).stdout
     rows = []

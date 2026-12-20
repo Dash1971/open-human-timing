@@ -13,7 +13,7 @@ from features import mute
 DEST = Path("study/bullet")
 
 
-def run(weights):
+def run(weights, dest=DEST):
     assert hashlib.sha256(weights.read_bytes()).hexdigest() == mute.EXPECTED
     options = ort.SessionOptions()
     options.intra_op_num_threads = 4
@@ -23,7 +23,7 @@ def run(weights):
     )
     rng = np.random.default_rng(161803)
     games = []
-    for i, line in enumerate((DEST / "fresh.jsonl").read_text().splitlines()):
+    for i, line in enumerate((dest / "fresh.jsonl").read_text().splitlines()):
         g = json.loads(line)
         if g["ending"] != "outoftime":
             continue
@@ -83,7 +83,7 @@ def run(weights):
                 res["suffix"].append(m.uci())
                 b.push(m)
                 hist[:] = hist[1:] + [mute.tokenize(b)]
-    with (DEST / "continuations.jsonl").open("w") as f:
+    with (dest / "continuations.jsonl").open("w") as f:
         for b, _, _, r in games:
             end = b.outcome()
             r["stop"] = (
@@ -99,4 +99,4 @@ def run(weights):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    run(*map(Path, sys.argv[1:]))

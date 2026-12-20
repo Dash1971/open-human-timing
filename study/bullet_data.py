@@ -36,13 +36,13 @@ def load(root, m, what):
     return json.loads((root / f"{m}{what}.json").read_text())
 
 
-def export(root, fresh):
+def export(root, fresh, controls=TC):
     months = FRESH if fresh else OLD
     todo = [
         key
         for m in months
         for g, key in zip(load(root, m, ""), load(root, m, "-ids"), strict=True)
-        if g["tc"] in TC
+        if g["tc"] in controls
     ]
     audit = {}
     for i in range(0, len(todo), 200):
@@ -76,12 +76,12 @@ def export(root, fresh):
     (root / ("fresh.json" if fresh else "old.json")).write_text(json.dumps(audit))
 
 
-def pack(root, fresh):
+def pack(root, fresh, controls=TC, dest=None):
     audit = load(root, "fresh" if fresh else "old", "")
     previous = iter(
-        g for s in ["train", "dev", "test"] for g in games(s) if g["tc"] in TC
+        g for s in ["train", "dev", "test"] for g in games(s) if g["tc"] in controls
     )
-    dest = DIR / ("fresh.jsonl" if fresh else "calibration.jsonl")
+    dest = dest or DIR / ("fresh.jsonl" if fresh else "calibration.jsonl")
     with dest.open("w") as out:
         for m in FRESH if fresh else OLD:
             rows = load(root, m, "")
@@ -90,7 +90,7 @@ def pack(root, fresh):
                     features = [json.loads(x) for x in f]
                 assert len(features) == len(rows)
             for i, (r, key) in enumerate(zip(rows, load(root, m, "-ids"), strict=True)):
-                if r["tc"] not in TC:
+                if r["tc"] not in controls:
                     continue
                 status, c = audit[key]
                 # A terminal reading can follow the last completed move, including
