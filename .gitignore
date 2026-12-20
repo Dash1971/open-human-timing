@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.DS_Store
+*.onnx
+*.pt
+*.zst
+*.pgn
+*.jsonl
+scratch/

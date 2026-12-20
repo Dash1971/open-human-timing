@@ -1,0 +1,23 @@
+{
+  "clock": {
+    "bytes": 1017,
+    "rows": 9,
+    "mean_process_us": 5.953,
+    "median_wall_us": 5.952,
+    "p95_block_mean_wall_us": 5.983
+  },
+  "entropy": {
+    "bytes": 9639,
+    "rows": 98,
+    "mean_process_us": 12.964,
+    "median_wall_us": 12.953,
+    "p95_block_mean_wall_us": 13.081
+  },
+  "enhanced": {
+    "bytes": 26018,
+    "rows": 266,
+    "mean_process_us": 13.463,
+    "median_wall_us": 13.453,
+    "p95_block_mean_wall_us": 13.557
+  }
+}

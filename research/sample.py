@@ -1,0 +1,84 @@
+"""Extract clocked positions from two bounded Lichess PGN prefixes."""
+
+import collections
+import hashlib
+import io
+import json
+import random
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import chess.pgn
+
+HASHES = {
+    "09": "5d1f99b2d9278d265c2fa39eeea7e26b57e1cdb96da997bf83518eded105743c",
+    "10": "d94605f2c029181cfb44a2f6680de65fa24eb09f90ef3cc124802935432824e9",
+}
+TRAIN = ("60+0", "120+1", "180+0", "180+2", "300+0", "300+3", "600+0", "900+10")
+EXTRA = ("60+1", "300+2", "600+5")
+
+
+def games(path, month, used):
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == HASHES[month]
+    # The last zstd frame is deliberately truncated. Discard the last partial game.
+    data = subprocess.run(["zstd", "-dc", path], capture_output=True, check=False)
+    blocks = data.stdout.decode(errors="replace").split('[Event "')[1:-1]
+    counts = collections.Counter()
+    controls = TRAIN if month == "09" else TRAIN + EXTRA
+    quota = {c: (144 if month == "09" else 24 if c in EXTRA else 48) for c in controls}
+    rng = random.Random(330 + int(month))
+    for raw in blocks:
+        if counts == quota:
+            break
+        head = raw.split("\n\n")[0]
+        if "tournament" in head.lower() or 'Title "BOT"' in head or 'FEN "' in head:
+            continue
+        match = re.search(r'\[TimeControl "([^"]+)"\]', head)
+        if not match or match[1] not in controls or counts[match[1]] >= quota[match[1]]:
+            continue
+        tc = match[1]
+        g = chess.pgn.read_game(io.StringIO('[Event "' + raw))
+        h = g.headers
+        if (
+            g.errors
+            or h.get("Termination") not in ("Normal", "Time forfeit")
+            or h["Result"] == "*"
+        ):
+            continue
+        players = [h[c].casefold() for c in ("White", "Black")]
+        if any(p in used for p in players):
+            continue
+        ratings = [h.get(c + "Elo", "") for c in ("White", "Black")]
+        if not all(r.isdigit() and 600 <= int(r) <= 2600 for r in ratings):
+            continue
+        base, inc = map(int, tc.split("+"))
+        clocks = [n.clock() for n in g.mainline()]
+        if len(clocks) < 12 or None in clocks or clocks[:2] != [base, base]:
+            continue
+        if any(not 0 <= a + inc - b <= a for a, b in zip(clocks, clocks[2:])):
+            continue
+        counts[tc] += 1
+        used.update(players)
+        yield {
+            "tc": tc,
+            "base": base,
+            "inc": inc,
+            "ratings": list(map(int, ratings)),
+            "moves": [m.uci() for m in g.mainline_moves()],
+            "clocks": clocks,
+            "selected": sorted(rng.sample(range(2, len(clocks)), 10)),
+        }
+    print(month, counts)
+    assert counts == quota
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1])
+    used = set()
+    for month, split in (("09", "train"), ("10", "test")):
+        rows = list(games(root / (month + ".zst"), month, used))
+        payload = json.dumps(rows).encode()
+        print(split, hashlib.sha256(payload).hexdigest())
+        (root / (split + ".json")).write_bytes(payload)

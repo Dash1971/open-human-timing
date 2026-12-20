@@ -1,0 +1,6 @@
+reference,candidate,score_saved,low,high
+clock,enhanced,0.14533,0.129137,0.162113
+context,enhanced,0.045882,0.036531,0.054937
+top,entropy,0.001966,-0.001599,0.005635
+entropy,enhanced,0.001485,-0.001963,0.00483
+enhanced,ponder,0.08565,0.068237,0.102743
