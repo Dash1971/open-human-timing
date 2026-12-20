@@ -20,7 +20,7 @@ TRAIN = ("60+0", "120+1", "180+0", "180+2", "300+0", "300+3", "600+0", "900+10")
 EXTRA = ("60+1", "300+2", "600+5")
 
 
-def games(path, month, used):
+def games(path, month, used, *, long_games=False):
     assert hashlib.sha256(path.read_bytes()).hexdigest() == HASHES[month]
     # The last zstd frame is deliberately truncated. Discard the last partial game.
     data = subprocess.run(["zstd", "-dc", path], capture_output=True, check=False)
@@ -28,11 +28,18 @@ def games(path, month, used):
     counts = collections.Counter()
     controls = TRAIN if month == "09" else TRAIN + EXTRA
     quota = {c: (144 if month == "09" else 24 if c in EXTRA else 48) for c in controls}
+    if long_games:
+        controls = ("60+0", "180+0", "300+0", "600+0")
+        quota = dict.fromkeys(controls, 6)
+        # Stress cohort only. Review longest complete game records first.
+        blocks.sort(key=lambda raw: raw.count("%clk"), reverse=True)
     rng = random.Random(330 + int(month))
     for raw in blocks:
         if counts == quota:
             break
         head = raw.split("\n\n")[0]
+        if long_games and raw.count("%clk") < 160:
+            break
         if "tournament" in head.lower() or 'Title "BOT"' in head or 'FEN "' in head:
             continue
         match = re.search(r'\[TimeControl "([^"]+)"\]', head)
@@ -82,3 +89,8 @@ if __name__ == "__main__":
         payload = json.dumps(rows).encode()
         print(split, hashlib.sha256(payload).hexdigest())
         (root / (split + ".json")).write_bytes(payload)
+    if sys.argv[2:] == ["--long"]:
+        rows = list(games(root / "10.zst", "10", used, long_games=True))
+        payload = json.dumps(rows).encode()
+        print("long", hashlib.sha256(payload).hexdigest())
+        (root / "long.json").write_bytes(payload)

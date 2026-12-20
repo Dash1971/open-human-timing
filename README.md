@@ -16,6 +16,8 @@ Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byt
 
 [Read the experiment and limitations](REPORT.md) · [Reproduce the run](REPRODUCE.md) · [Browse results](results/) · [Original Mute timing discussion](https://github.com/Dash1971/mute-chess/issues/330)
 
+[Full-game clock simulations](REPLAY.md) compare five per-move ceilings across all five personalities, including long games and slow processing. [Download the results](results/replay.csv).
+
 ## Try a personality
 
 Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.

@@ -45,7 +45,7 @@ python -m unittest discover -s tests
 python -m research.benchmark
 ```
 
-The feature extractor checks the worker and weights. Expect 11,518 training rows and 4,558 rows in each test variant. The reference Enhanced Lookup file has SHA-256 `62b5cdd2779b834802e2c27adcb90cdae72488a0379f97d9066bde52753df7ea`. The benchmark prints machine-specific JSON. The runtime tests also run without the experiment packages, with four research tests skipped.
+The feature extractor checks the worker and weights. Expect 11,518 training rows and 4,558 rows in each test variant. The reference Enhanced Lookup file has SHA-256 `62b5cdd2779b834802e2c27adcb90cdae72488a0379f97d9066bde52753df7ea`. The benchmark prints machine-specific JSON. The runtime tests also run without the experiment packages, with the research and replay tests skipped.
 
 ## 3. Compare the references
 
