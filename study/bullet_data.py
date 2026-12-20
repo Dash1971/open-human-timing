@@ -36,8 +36,8 @@ def load(root, m, what):
     return json.loads((root / f"{m}{what}.json").read_text())
 
 
-def export(root, fresh, controls=TC):
-    months = FRESH if fresh else OLD
+def export(root, fresh, controls=TC, *, months=None):
+    months = months or (FRESH if fresh else OLD)
     todo = [
         key
         for m in months
@@ -76,14 +76,14 @@ def export(root, fresh, controls=TC):
     (root / ("fresh.json" if fresh else "old.json")).write_text(json.dumps(audit))
 
 
-def pack(root, fresh, controls=TC, dest=None):
+def pack(root, fresh, controls=TC, dest=None, *, months=None):
     audit = load(root, "fresh" if fresh else "old", "")
     previous = iter(
         g for s in ["train", "dev", "test"] for g in games(s) if g["tc"] in controls
     )
     dest = dest or DIR / ("fresh.jsonl" if fresh else "calibration.jsonl")
     with dest.open("w") as out:
-        for m in FRESH if fresh else OLD:
+        for m in months or (FRESH if fresh else OLD):
             rows = load(root, m, "")
             if fresh:
                 with (root / f"{m}-replay.jsonl").open() as f:
