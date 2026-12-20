@@ -1,5 +1,9 @@
 # Open Human Timing · Reproduction notes
 
+**[Tempo v3 · New study and results](tempo/README.md)** · [Human clocks](clocks.pdf) · [Model comparison](tempo.pdf) · [Reproduce v3](tempo/METHODS.md) · [Use v3](tempo/PORTS.md)
+
+## Earlier v2 research
+
 **Read the illustrated reports** · [Human time use](human.pdf) · [Design and evaluation](model.pdf)
 
 [Clock reserve study](reserve/) · [Five-page report](reserve.pdf) · [How to reproduce](reserve/METHODS.md)

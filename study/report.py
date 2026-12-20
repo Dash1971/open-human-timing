@@ -41,6 +41,24 @@ def build(name, files):
     )
 
 
+def tempo(name, title, files):
+    data = {}
+    for key, file in files.items():
+        with (HERE / (file + ".csv")).open() as f:
+            data[key] = list(csv.DictReader(f))
+    html = (
+        (HERE / "template.html")
+        .read_text()
+        .replace("January–June 2026", "Samples from 2024–26")
+        .replace("experiment/study", "experiment/study/tempo")
+        .replace("@@TITLE@@", title)
+        .replace("@@CONTENT@@", (HERE / (name + ".inc")).read_text())
+        .replace("@@TIMELINE@@", (HERE / "tempo/timeline.inc").read_text())
+        .replace("@@DATA@@", json.dumps(data, separators=(",", ":")))
+    )
+    (HERE / (name + ".html")).write_text(html)
+
+
 if __name__ == "__main__":
     build(
         "human", "counts human-games human-clocks human-turns human-matched human-speed"
@@ -53,4 +71,39 @@ if __name__ == "__main__":
     build(
         "reserve",
         "overview metrics phases personalities pace one-side horizons latency expiry",
+    )
+
+    tempo(
+        "clocks",
+        "Where the seconds go",
+        {
+            "games": "tempo/human",
+            "phases": "tempo/human-phase",
+            "choice": "tempo/human-choice",
+            "matched": "results/human-matched",
+            "survey": "../results/human",
+            "pace": "tempo/validation/pace",
+            "timeline": "tempo/timeline",
+        },
+    )
+    tempo(
+        "tempo",
+        "Teaching a bot to spend time",
+        {
+            k: "tempo/validation/" + k
+            for k in [
+                "summary",
+                "scores",
+                "paired",
+                "phases",
+                "styles",
+                "pace",
+                "latency",
+                "pressure",
+            ]
+        }
+        | {
+            k: "tempo/" + k
+            for k in ["speed", "sensitivity", "horizon", "difficulty", "timeline"]
+        },
     )

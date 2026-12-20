@@ -4,13 +4,23 @@ Give a chess bot a playing pace. An obvious recapture can come back quickly. A p
 
 The sampler uses the legal move probabilities a chess model already produced. It draws a thinking time from a small table learned from human games, then subtracts time already spent computing. It never picks a move, starts a timer or runs another neural network.
 
-## Six months of human clocks
+## Tempo v3 · Research release
+
+**[Human clocks · 3-page report](study/clocks.pdf)** · **[Model and results · 6-page report](study/tempo.pdf)** · **[Explore the data](study/tempo/README.md)** · **[Use the model](study/tempo/PORTS.md)** · **[Reproduce the study](study/tempo/METHODS.md)**
+
+We measured **213,377 timed moves in 3,360 games**, plus a broader survey of 86,448 games. Tempo v3 uses an 86 KB table, five playing speeds and short stretches of faster or slower play. It reuses Maia’s legal move probabilities and allows genuine clock expiry. [Python](tempo.py) · [JavaScript](tempo.mjs) · [Dart](tempo.dart) · [Shared table](models/tempo.json)
+
+On 1,023 held-out games, v3 reduced the seven-part error score **42.3%** versus uncapped v2. In 1+1 the game flag rate rose from 26.6% to 40.4%, against 49.0% observed. It still underpredicts 1+0 and 2+1 flags. Results come from replaying recorded moves with simulated clocks. Neither application has been changed.
+
+Download [the human charts](study/clocks.html) and [model comparisons](study/tempo.html) as raw HTML to switch between all 11 controls offline.
+
+## Earlier v2 study · Six months of human clocks
 
 **[How humans spend their time](study/human.pdf)** · **[How the model compares](study/model.pdf)** · **[Data and reproduction](study/README.md)**
 
 We studied 752,989 timed moves in 11,737 games. In the 1,219 games with detailed position analysis, either player flagged in 42.5% of Bullet games, 16.8% of Blitz games and 5.8% of Rapid games. These are samples with quotas for each control. In matched middlegames, humans took roughly two to three times as long when Maia saw several plausible choices.
 
-The new 73 KB table improved the combined score on 405 unseen games by **26.6%** against our previous research candidate. With the 100 ms clock reserve the improvement was **17.1%**. Move times and their variability came closer to human play. Bullet flags remain too rare, particularly with an increment. See [the individual results](study/results/test-controls.csv) before choosing a clock policy.
+The v2 73 KB table improved the combined score on 405 unseen games by **26.6%** against our previous research candidate. With the 100 ms clock reserve the improvement was **17.1%**. Move times and their variability came closer to human play. Bullet flags remain too rare, particularly with an increment. See [the individual results](study/results/test-controls.csv) before choosing a clock policy.
 
 Use the shared [v2 table](models/rhythm.json) in [JavaScript](rhythm.mjs), [Dart](rhythm.dart) or [Python](rhythm.py). The [integration examples](study/README.md#use-the-model) cover the five speed settings and elapsed time. For interactive charts, download [the human study](study/human.html) and [the model study](study/model.html) using GitHub’s raw file download and open them locally. These files work offline.
 
@@ -18,7 +28,7 @@ Use the shared [v2 table](models/rhythm.json) in [JavaScript](rhythm.mjs), [Dart
 
 [Five-page report](study/reserve.pdf) · [Interactive comparisons](study/reserve.html) · [All 11 controls and five personalities](study/reserve/) · [Data and methods](study/reserve/METHODS.md)
 
-We compared a 100 ms reserve with genuine clock expiry in 1,118 human games. In 1+1, either player flagged in **44.1%** of human games, **0%** of protected replays and **24.9%** of uncapped replays. The earlier pressure trial raised that to **34.8%** but pushed the slowest starters above the human rate. The fastest starters rarely reached the final seconds. This is an offline study. The library still protects the last 100 ms by default.
+We compared a 100 ms reserve with genuine clock expiry in 1,118 human games. In 1+1, either player flagged in **44.1%** of human games, **0%** of protected replays and **24.9%** of uncapped replays. The earlier pressure trial raised that to **34.8%** but pushed the slowest starters above the human rate. The fastest starters rarely reached the final seconds. This is an offline study. The v2 wait helper protects the last 100 ms by default. Tempo v3 allows genuine expiry.
 
 ## Bullet under pressure
 
@@ -116,4 +126,4 @@ print(f"Wait another {wait:.3f} seconds")
 
 [Runtime](timing.py) · [Fitting and evaluation](research/) · [Tests](tests/) · [AGPL-3.0-only](LICENSE)
 
-The tables use human clock observations from the [Lichess open database](https://database.lichess.org/) (CC0). Maia3 supplies position features during research. Ponder is an evaluation reference only. The [v2 sample](study/data/) includes clock records, moves for the detailed games and derived features. We omit player handles, game IDs and neural weights. See [sources and attribution](REPRODUCE.md#sources-and-attribution).
+The tables use human clock observations from the [Lichess open database](https://database.lichess.org/) (CC0). Maia3 supplies position features during research. Ponder is an evaluation reference only. The [v3 data guide](study/tempo/METHODS.md) covers all three years. The [v2 sample](study/data/) includes clock records, moves for the detailed games and derived features. We omit player handles, game IDs and neural weights. See [sources and attribution](REPRODUCE.md#sources-and-attribution).
