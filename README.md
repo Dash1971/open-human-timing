@@ -22,6 +22,8 @@ Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byt
 
 [Relaxing the 5% clock rule](GUARDS.md) tests 66 budgets across five personalities. A soft limit brings average play closer to human timing, but the two slowest personalities account for most flags. This is an offline experiment. The runtime still uses 5%.
 
+[Adaptive time pressure](PRESSURE.md) tests whether the five personalities should speed up as their clocks run down. Starting late helps the slowest bots, though the overall timing fit remains close to the simpler fixed alternative.
+
 ## Try a personality
 
 Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.

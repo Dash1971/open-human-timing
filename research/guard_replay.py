@@ -76,7 +76,19 @@ def load_lines(root, split):
             yield rec
 
 
-def simulate(model, g, seed, rules=GRID, runs=REPEATS, cost=COST, spread=1.0):
+def simulate(
+    model,
+    g,
+    seed,
+    rules=GRID,
+    runs=REPEATS,
+    cost=COST,
+    spread=1.0,
+    *,
+    adjust=None,
+    record=None,
+    return_flags=False,
+):
     """Each White speed meets each Black speed. Return game and per-style side totals."""
     base, inc = g["base"], g["inc"]
     ceiling = tier(base, inc)[1]
@@ -106,11 +118,14 @@ def simulate(model, g, seed, rules=GRID, runs=REPEATS, cost=COST, spread=1.0):
         pressure = np.searchsorted(
             (0.08, 0.30, 0.65), clock / (base + 40 * inc), side="right"
         )
-        target = bands[pressure, indices] * factors[side]
+        raw = bands[pressure, indices]
+        target = raw * factors[side]
+        if adjust is not None:
+            target = adjust(clock, raw, target)
         spent = charge(clock, target, cap, fraction, reserve, cost, excess)
         previous_low = (j >= 2) & (clock - inc <= 5)
-        clock -= spent
-        flagged = live & (clock <= 0)
+        remaining = clock - spent
+        flagged = live & (remaining <= 0)
         flags[side] |= flagged
         after_low[side] |= flagged & previous_low
         live &= ~flagged
@@ -119,10 +134,12 @@ def simulate(model, g, seed, rules=GRID, runs=REPEATS, cost=COST, spread=1.0):
         if g["flag"] and j == len(g["turns"]) - 1:
             last[side] = flagged
             break
-        low[side] |= live & (clock <= 5)
+        if record is not None:
+            record(j, clock, spent, live, pairs[side])
+        low[side] |= live & (remaining <= 5)
         moves[side] += live
         seconds[side] += spent * live
-        clock += inc
+        clock[:] = remaining + inc
     # Aggregate the 25 pairings. A side row is a player's own risk, never the
     # probability that either player flags. Keep a separate game-level row.
     per_game = np.stack(
@@ -140,7 +157,8 @@ def simulate(model, g, seed, rules=GRID, runs=REPEATS, cost=COST, spread=1.0):
         2, len(rules), 5, 5, runs, 6
     )
     per_style = (sides[0].mean(axis=(2, 3)) + sides[1].mean(axis=(1, 3))) / 2
-    return np.concatenate([per_game[:, None, :], per_style], axis=1)
+    summary = np.concatenate([per_game[:, None, :], per_style], axis=1)
+    return (summary, flags) if return_flags else summary
 
 
 def run(root, split, rules=GRID, cost=COST):

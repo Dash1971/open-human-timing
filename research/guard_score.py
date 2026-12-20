@@ -137,21 +137,26 @@ def formatted(stats):
     return [round(stats[0], 4), *[round(v * 100, 4) for v in stats[1:]]]
 
 
-def human_sides(games, calibration):
+def early(g, side):
+    c = g["clocks"][side::2]
+    return (c[0] - c[5]) / 5 + g["inc"]
+
+
+def early_cuts(calibration):
     # Early speed is a descriptive proxy only. Use each player's own five
     # completed turns after the free first turn, within the same exact clock.
-    def early(g, side):
-        c = g["clocks"][side::2]
-        return (c[0] - c[5]) / 5 + g["inc"]
-
     controls = {g["tc"] for g in calibration}
-    cuts = {
+    return {
         tc: np.quantile(
             [early(g, s) for g in calibration if g["tc"] == tc for s in (0, 1)],
             [0.2, 0.4, 0.6, 0.8],
         )
         for tc in controls
     }
+
+
+def human_sides(games, calibration):
+    cuts = early_cuts(calibration)
     sides = np.zeros((len(games), 2, 7))
     for i, g in enumerate(games):
         for side in (0, 1):

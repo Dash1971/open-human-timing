@@ -47,7 +47,7 @@ Two checks help interpret the differences.
 - [Halving the distance of every speed multiplier from 1](results/guard-spread.csv) kept the same ordering. Under the larger-sample rules, Very Slow's own Bullet flags fell from 67.5% to 48.1%, but the overall Blitz flag rate on the November mix fell from 20.5% to 10.2%. Narrowing the gaps alone loses much of the aggregate fit.
 - [Raising processing to 500 ms every turn](results/guard-stress.csv) increased the primary game flag rates to 50.5%, 21.8% and 2.2% respectively. Bullet is particularly sensitive to latency. Delays from the server should be measured separately from chosen think time.
 
-The next offline test should let all five styles accelerate under pressure, then compare actual played games with the same human controls. A fixed multiplier for every move makes Very Slow spend too much even in time trouble. No rule here chooses a loser or inserts a delay to hit a flag quota.
+The [adaptive time pressure experiment](PRESSURE.md) tests acceleration across all five styles. Comparison on independently played games remains open. No rule here chooses a loser or inserts a delay to hit a flag quota.
 
 ## The experiment
 
