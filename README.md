@@ -28,6 +28,8 @@ Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byt
 
 [Long thinks and fast players](LONG_THINKS.md) checks when fast humans stop to think, how often they flag in a later game, and what happens if fast bots keep long waits on complex decisions.
 
+[Bullet clock comparison](BULLET.md) follows fast humans and bots on the same lines and measures where they spend different amounts of time in 1+0, 1+1 and 2+1.
+
 ## Try a personality
 
 Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.
