@@ -1,0 +1,7 @@
+run,platform,runtime,metric,median_us,iterations_per_batch,measured_batches
+report,macOS-arm64,Python-3.12,CPU,5.93,30000,5
+report,macOS-arm64,Node-24,CPU,0.35,30000,5
+report,macOS-arm64,Dart-3.13,elapsed,1.61,30000,5
+verification,macOS-arm64,Python-3.12,CPU,3.418,30000,5
+verification,macOS-arm64,Node-24,CPU,0.217,30000,5
+verification,macOS-arm64,Dart-3.13,elapsed,0.829,30000,5

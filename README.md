@@ -4,6 +4,18 @@ Give a chess bot a playing pace. An obvious recapture can come back quickly. A p
 
 The sampler uses the legal move probabilities a chess model already produced. It draws a thinking time from a small table learned from human games, then subtracts time already spent computing. It never picks a move, starts a timer or runs another neural network.
 
+## Six months of human clocks
+
+**[How humans spend their time](study/human.pdf)** · **[How the model compares](study/model.pdf)** · **[Data and reproduction](study/README.md)**
+
+We studied 752,989 timed moves in 11,737 games. In the 1,219 games with detailed position analysis, either player flagged in 42.5% of Bullet games, 16.8% of Blitz games and 5.8% of Rapid games. These are samples with quotas for each control. In matched middlegames, humans took roughly two to three times as long when Maia saw several plausible choices.
+
+The new 73 KB table improved the combined score on 405 unseen games by **26.6%** against our previous research candidate. With the 100 ms clock reserve the improvement was **17.1%**. Move times and their variability came closer to human play. Bullet flags remain too rare, particularly with an increment. See [the individual results](study/results/test-controls.csv) before choosing a clock policy.
+
+Use the shared [v2 table](models/rhythm.json) in [JavaScript](rhythm.mjs), [Dart](rhythm.dart) or [Python](rhythm.py). The [integration examples](study/README.md#use-the-model) cover the five speed settings and elapsed time. For interactive charts, download [the human study](study/human.html) and [the model study](study/model.html) using GitHub’s raw file download and open them locally. These files work offline.
+
+## Earlier experiments with v1
+
 **First offline trial** · 4,558 decisions in 456 held-out games · 11 time controls
 
 | Timing policy | Reduction in timing distribution error vs Mute v4 |
@@ -36,7 +48,7 @@ Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byt
 
 [Opening clock fullness](FULLNESS.md) tests counting actual time spent in 360 fresh Bullet games and checks the impact on later play and flags.
 
-## Try a personality
+## Try a v1 personality
 
 Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.
 
@@ -92,4 +104,4 @@ print(f"Wait another {wait:.3f} seconds")
 
 [Runtime](timing.py) · [Fitting and evaluation](research/) · [Tests](tests/) · [AGPL-3.0-only](LICENSE)
 
-The tables use human clock observations from the [Lichess open database](https://database.lichess.org/) (CC0). Maia3 supplies position features during research. Ponder is an evaluation reference only. No neural weights, player handles or game records are included. See [sources and attribution](REPRODUCE.md#sources-and-attribution).
+The tables use human clock observations from the [Lichess open database](https://database.lichess.org/) (CC0). Maia3 supplies position features during research. Ponder is an evaluation reference only. The [v2 sample](study/data/) includes clock records, moves for the detailed games and derived features. We omit player handles, game IDs and neural weights. See [sources and attribution](REPRODUCE.md#sources-and-attribution).

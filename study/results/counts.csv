@@ -1,0 +1,7 @@
+split,type,games,turns
+train,detailed,613,38939
+train,clocks,5277,340450
+dev,detailed,201,12804
+dev,clocks,1749,110310
+test,detailed,405,27013
+test,clocks,3492,223473
