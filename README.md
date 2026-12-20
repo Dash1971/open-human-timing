@@ -1,75 +1,38 @@
-# Open Human Timing
+# Open Human Timing · Tempo v1
 
-Give a chess bot a playing pace. An obvious recapture can come back quickly. A position with several plausible choices can take longer. The bot can be habitually fast or slow across time controls.
+**[Read the illustrated report on Mobile Maia](https://mobilemaia.org/research/tempo/)** · [Four-page PDF](https://github.com/Dash1971/open-human-timing/blob/a46bbb13553588ed773b95ad7753d95ec8152a51/study/tempo.pdf) · [Interactive HTML for offline use](https://github.com/Dash1971/open-human-timing/blob/a46bbb13553588ed773b95ad7753d95ec8152a51/study/tempo.html) · [Data and methods](https://github.com/Dash1971/open-human-timing/blob/a46bbb13553588ed773b95ad7753d95ec8152a51/study/tempo/METHODS.md)
 
-The sampler uses the legal move probabilities a chess model already produced. It draws a thinking time from a small table learned from human games, then subtracts time already spent computing. It never picks a move, starts a timer or runs another neural network.
+[Download the complete Tempo v1 source and data](https://github.com/Dash1971/open-human-timing/archive/a46bbb13553588ed773b95ad7753d95ec8152a51.zip) · [Browse the research snapshot](https://github.com/Dash1971/open-human-timing/tree/a46bbb13553588ed773b95ad7753d95ec8152a51)
 
-**First offline trial** · 4,558 decisions in 456 held-out games · 11 time controls
+## 1. Predict how long a person would think
 
-| Timing policy | Reduction in timing distribution error vs Mute v4 |
-|---|---:|
-| Clock lookup | 15.0% |
-| Enhanced Lookup | **17.7%** |
-| Separate Maia3 23M Ponder model | 19.2% |
+An obvious reply can take less than a second. Several plausible moves can keep a player thinking even when the clock is low. Tempo v1 estimates a distribution of thinking times using the chess model’s existing move probabilities. The timing step requires no extra neural inference.
 
-Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byte** table and **13.5 µs** of CPU per call on a reference laptop processor, starting from normalized probabilities. The comparison keeps Mute’s clock limits. Rapid bots still move considerably faster than the human sample.
+## 2. Learn from human clocks
 
-[Read the experiment and limitations](REPORT.md) · [Reproduce the run](REPRODUCE.md) · [Browse results](results/) · [Original Mute timing discussion](https://github.com/Dash1971/mute-chess/issues/330)
+We measured 213,377 completed timed moves in 3,360 rated Lichess games across eleven time controls. An 86 KB table combines clock and game stage with uncertainty about the move. A player can keep one of five speeds while changing pace within a game. Each turn can still produce an unusually long think.
 
-## Try a personality
+[How people use the clock](https://github.com/Dash1971/open-human-timing/blob/a46bbb13553588ed773b95ad7753d95ec8152a51/study/clocks.pdf) · [Python, JavaScript and Dart examples](https://github.com/Dash1971/open-human-timing/blob/a46bbb13553588ed773b95ad7753d95ec8152a51/study/tempo/PORTS.md) · [Model table](https://github.com/Dash1971/open-human-timing/blob/a46bbb13553588ed773b95ad7753d95ec8152a51/models/tempo.json)
 
-Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.
+## 3. Compare the predictions
 
-```sh
-python3 demo.py --speed very-fast
-python3 demo.py --speed normal
-python3 demo.py --speed very-slow
-python3 -m unittest discover -s tests
-```
+In 4,558 positions from 456 games, people spent **6.99 seconds** on average. Tempo came closest to that average. Maia Ponder predicted the range of thinking times more accurately for individual positions. Lower forecast error (CRPS) is better.
 
-Set the speed **once per bot**, independently of rating, move choice and time control. Merge these two fields into its saved personality and load that personality at the start of a game.
+| Method | Mean time | Forecast error |
+| --- | ---: | ---: |
+| Tempo v1 | 7.15 s | 3.42 s |
+| Maia Ponder 23M | 7.79 s | 3.12 s |
+| Mute Chess random delays | 1.49 s | 5.45 s |
+| Mobile Maia random delays | 1.49 s | 5.51 s |
 
-```json
-{"humanTiming": true, "timingStyle": "fast"}
-```
+These are the sampled positions and raw timing targets, before additional clock protection and device delays. [Results by time control](https://github.com/Dash1971/open-human-timing/blob/a46bbb13553588ed773b95ad7753d95ec8152a51/study/tempo/comparison.csv) · [Reproduce the comparison](https://github.com/Dash1971/open-human-timing/blob/a46bbb13553588ed773b95ad7753d95ec8152a51/study/tempo/METHODS.md#four-way-comparison)
 
-| Setting | Value | Target multiplier | 1+0 | 5+3 | 10+0 |
-|---|---|---:|---:|---:|---:|
-| Very fast | `very-fast` | 0.45× | 0.53 s | 2.42 s | 3.18 s |
-| Fast | `fast` | 0.70× | 0.70 s | 2.89 s | 4.29 s |
-| Normal | `normal` | 1.00× | 0.86 s | 3.23 s | 5.22 s |
-| Slow | `slow` | 1.30× | 0.98 s | 3.42 s | 5.89 s |
-| Very slow | `very-slow` | 1.60× | 1.08 s | 3.57 s | 6.37 s |
+## 4. What we still need to learn
 
-These are [expected total seconds per decision](results/styles.csv) on the same held-out positions. Individual moves vary. The multiplier applies before clock protection, so a very slow bot can still move immediately in time trouble. Missing settings default to enabled and normal. Set `humanTiming` to `false` to skip artificial waiting altogether.
+In a separate 2024 replay, 40.4% of 1+1 games ended on time with Tempo, compared with 49.0% in the human games. We want to understand how players enter time trouble, spot deceptive positions and measure real play on phones. We’re aiming to include Tempo v1 in Mobile Maia 2.9.
 
-## Use it in a game
+[Run the study](https://github.com/Dash1971/open-human-timing/tree/a46bbb13553588ed773b95ad7753d95ec8152a51/study/tempo/) · [Source and data credits](REPRODUCE.md#sources-and-attribution) · [AGPL-3.0-only](LICENSE)
 
-```python
-from random import Random
-from timing import BotTiming, Lookup
+Game data comes from the [Lichess open database](https://database.lichess.org/) under CC0. The research records omit player handles and public game IDs. [Earlier experiments and reproduction notes](https://github.com/Dash1971/open-human-timing/tree/a3df5aec575bebdc14a04254a8d22c91cd85ecc2/study).
 
-table = Lookup.load("models/enhanced.json")  # load once
-bot = BotTiming.from_config({"humanTiming": True, "timingStyle": "fast"})
-profile_fields = bot.to_config()  # merge into your own bot profile
-timing_rng = Random(330)  # reproducible demo, separate from move selection
-
-wait = bot.wait(
-    table,
-    random=timing_rng.random,
-    base=300, inc=3, left=180, elapsed=0.095,
-    ply=34, rating=1600, probabilities=[0.55, 0.30, 0.15],
-)
-print(f"Wait another {wait:.3f} seconds")
-```
-
-- All clocks are in seconds. `left` is the moving side’s clock at turn start. `elapsed` includes queueing and inference since then. `ply` counts half-moves already played.
-- Supply one normalized probability per legal move before temperature or top-p filtering. Missing probabilities in Enhanced Lookup fall back to phase and clock pressure. Use `models/context.json` if you never have probabilities.
-- Schedule only the returned delay. Recheck the turn and clock before submitting. Keep the timing RNG independent of move sampling and avoid applying a second speed multiplier.
-- The host owns persistence, cancellation, first-move rules and submission. This repository is an offline research implementation. It does not change Mute Chess or Mobile Maia.
-
-## Source and license
-
-[Runtime](timing.py) · [Fitting and evaluation](research/) · [Tests](tests/) · [AGPL-3.0-only](LICENSE)
-
-The tables use human clock observations from the [Lichess open database](https://database.lichess.org/) (CC0). Maia3 supplies position features during research. Ponder is an evaluation reference only. No neural weights, player handles or game records are included. See [sources and attribution](REPRODUCE.md#sources-and-attribution).
+The [original timing experiment](https://github.com/Dash1971/open-human-timing/blob/9bb7f53942698111895c42f270e9d4acad87835f/README.md) documents the older code on this branch. Use the linked Tempo snapshot to reproduce this report.
