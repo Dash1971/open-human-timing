@@ -101,15 +101,17 @@ def collect(root, month):
         (root / f"{month}{suffix}.json").write_text(json.dumps(content))
 
 
-def pack(root):
+def pack(root, through=6):
     keys = [
         json.loads((root / f"{month:02d}-keys.json").read_text())
-        for month in range(1, 7)
+        for month in range(1, through + 1)
     ]
     pending = {k for block in keys for k in block if k}
     status = export(pending, root / "audit.json")
     print(Counter(status[k] for k in pending))
     for split, months in (("train", (1, 2, 3)), ("dev", (4,)), ("test", (5, 6))):
+        if max(months) > through:
+            continue
         with (
             open(f"study/data/{split}.jsonl", "w") as out,
             open(f"study/data/{split}-clocks.jsonl", "w") as more,
