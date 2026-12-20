@@ -26,7 +26,10 @@ def extract(root, weights, split="test"):
             board = chess.Board()
             history = [mute.tokenize(board)] * 8
             tokens, indices, ratings = [], [], []
-            for ply, move in enumerate(g["moves"]):
+            # A time forfeit can leave one unplayed decision. Only the guard
+            # experiment requests this position, for a sensitivity check.
+            moves = g["moves"] + ([None] if g.get("extra_turn") else [])
+            for ply, move in enumerate(moves):
                 if ply >= 2:
                     pair = g["ratings"] if board.turn else g["ratings"][::-1]
                     ratings.append(pair)
@@ -46,6 +49,8 @@ def extract(root, weights, split="test"):
                             board,
                             history,
                         )
+                if move is None:
+                    break
                 board.push_uci(move)
                 history = history[1:] + [mute.tokenize(board)]
             turns = []
@@ -66,7 +71,7 @@ def extract(root, weights, split="test"):
                     h = float(-p[p > 0] @ np.log(p[p > 0]))
                     assert np.isfinite(h)
                     turns.append([h, len(p)])
-            assert len(turns) == len(g["moves"]) - 2
+            assert len(turns) == len(moves) - 2
             print(
                 json.dumps(
                     {

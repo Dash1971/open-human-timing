@@ -42,7 +42,7 @@ At **15+10**, the 48 PGN time forfeits split into **23 clock expiries and 25 dis
 
 1. Keep the processing stress tests separate. Losing because a server is slow is different from choosing to spend time in a difficult position.
 2. Match the distribution of remaining time, the fraction reaching time pressure and the frequency of genuine flags per control. Keep each bot’s speed preference. Avoid choosing a game to lose or sleeping past a deadline to hit a quota.
-3. The [first ceiling trial](REPLAY.md) held the 5% rule fixed. A useful next experiment would vary that rule and the low-clock reserve offline, then play through to real terminal positions or clock expiry. Validate on independent games before using the results to change live play. The published sampler is unchanged.
+3. The [first ceiling trial](REPLAY.md) held the 5% rule fixed. The [clock budget experiment](GUARDS.md) varies that rule and the low-clock reserve on recorded lines with a separate month for validation. Playing through to real terminal positions or clock expiry remains an open test. The published sampler is unchanged.
 
 ## Evidence and reproduction
 

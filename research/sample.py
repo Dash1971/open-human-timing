@@ -21,13 +21,20 @@ EXTRA = ("60+1", "300+2", "600+5")
 
 
 def games(path, month, used, *, long_games=False, on_selected=None):
-    assert hashlib.sha256(path.read_bytes()).hexdigest() == HASHES[month]
+    digest = (
+        "fd03d80a49fe10f770d5001c1d2b983a33e3b8fc519ba6e633e8a3c45df19733"
+        if month == "11"
+        else HASHES[month]
+    )
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
     # The last zstd frame is deliberately truncated. Discard the last partial game.
     data = subprocess.run(["zstd", "-dc", path], capture_output=True, check=False)
     blocks = data.stdout.decode(errors="replace").split('[Event "')[1:-1]
     counts = collections.Counter()
     controls = TRAIN if month == "09" else TRAIN + EXTRA
     quota = {c: (144 if month == "09" else 24 if c in EXTRA else 48) for c in controls}
+    if month == "11":
+        quota["300+2"] = 8
     if long_games:
         controls = ("60+0", "180+0", "300+0", "600+0")
         quota = dict.fromkeys(controls, 6)
