@@ -26,6 +26,8 @@ Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byt
 
 [Personality by phase and difficulty](PHASE.md) keeps the 10% pressure rule and tests how much speed should vary after the opening. Fast bots took longer over uncertain middlegame moves, but the slowest bots still accounted for most flags.
 
+[Long thinks and fast players](LONG_THINKS.md) checks when fast humans stop to think, how often they flag in a later game, and what happens if fast bots keep long waits on complex decisions.
+
 ## Try a personality
 
 Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.

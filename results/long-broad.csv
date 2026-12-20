@@ -1,0 +1,13 @@
+pool,strategy,ever_low_pct,flag_pct,flag_after_low_pct
+bullet,human,60.1589,53.759,50.1765
+bullet,baseline,56.4986,45.521,39.8858
+bullet,fast_only,56.7634,45.6612,40.0325
+bullet,all_styles,57.1005,45.0321,40.054
+blitz,human,23.9792,21.7503,17.3764
+blitz,baseline,26.5342,19.52,15.6585
+blitz,fast_only,26.5761,19.5345,15.6666
+blitz,all_styles,26.4695,18.6564,15.4396
+rapid,human,5.5568,7.3322,4.5685
+rapid,baseline,10.3596,8.6149,7.4837
+rapid,fast_only,10.3596,8.6149,7.4837
+rapid,all_styles,9.8431,8.1211,7.1951

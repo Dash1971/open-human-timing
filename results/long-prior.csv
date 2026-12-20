@@ -1,0 +1,16 @@
+pool,speed,eligible,sampled,flags,disconnects,flag_pct
+bullet,very-fast,2989,250,47,1,18.8
+bullet,fast,2989,250,47,3,18.8
+bullet,normal,2989,250,62,0,24.8
+bullet,slow,2989,250,65,2,26.0
+bullet,very-slow,2988,250,75,0,30.0
+blitz,very-fast,4975,250,17,0,6.8
+blitz,fast,4973,250,23,1,9.2
+blitz,normal,4971,250,26,4,10.4
+blitz,slow,4973,250,25,5,10.0
+blitz,very-slow,4970,250,31,3,12.4
+rapid,very-fast,1650,250,2,2,0.8
+rapid,fast,1649,250,6,3,2.4
+rapid,normal,1648,250,13,3,5.2
+rapid,slow,1649,250,13,0,5.2
+rapid,very-slow,1647,250,20,2,8.0
