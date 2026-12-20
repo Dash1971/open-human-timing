@@ -20,7 +20,7 @@ TRAIN = ("60+0", "120+1", "180+0", "180+2", "300+0", "300+3", "600+0", "900+10")
 EXTRA = ("60+1", "300+2", "600+5")
 
 
-def games(path, month, used, *, long_games=False):
+def games(path, month, used, *, long_games=False, on_selected=None):
     assert hashlib.sha256(path.read_bytes()).hexdigest() == HASHES[month]
     # The last zstd frame is deliberately truncated. Discard the last partial game.
     data = subprocess.run(["zstd", "-dc", path], capture_output=True, check=False)
@@ -68,6 +68,8 @@ def games(path, month, used, *, long_games=False):
             continue
         counts[tc] += 1
         used.update(players)
+        if on_selected is not None:
+            on_selected(h)
         yield {
             "tc": tc,
             "base": base,

@@ -4,6 +4,8 @@
 
 With the reference 95 ms of processing and a 50 ms submission allowance, **zero of 1,536,000 replays timed out**. That result was predictable from the rule and the lengths of the lines. Even spending the maximum permitted wait on every turn leaves at least 2.67 seconds on the primary lines and just over 0.05 seconds on the longest 3+0 stress line. On longer games or under different latency this bound changes.
 
+[Follow-up on human flag rates](HUMAN.md) found that the fixed remaining-clock rule kept bots out of time trouble far more often than humans. Treat zero flags as a calibration gap.
+
 ## What changed
 
 Across the 456 primary games, the mean human turn took **6.60 seconds**. This uses every timed move, so longer games count more than in the [first experiment](REPORT.md). Comparing ceilings on the same Enhanced Lookup sampler gives the following results.

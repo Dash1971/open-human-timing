@@ -18,6 +18,8 @@ Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byt
 
 [Full-game clock simulations](REPLAY.md) compare five per-move ceilings across all five personalities, including long games and slow processing. [Download the results](results/replay.csv).
 
+[How often do humans flag?](HUMAN.md) compares those replays with their original outcomes and a larger sample of 86,448 rated games.
+
 ## Try a personality
 
 Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.
