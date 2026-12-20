@@ -76,6 +76,13 @@ def load_lines(root, split):
             yield rec
 
 
+def lookup_fraction(clock, base, inc, j, opening_through):
+    """j starts at White's second move. Each side has earned j // 2 increments."""
+    if j // 2 + 2 <= opening_through:
+        return np.clip((clock - (j // 2) * inc) / base, 0, 1)
+    return clock / (base + 40 * inc)
+
+
 def simulate(
     model,
     g,
@@ -88,6 +95,7 @@ def simulate(
     adjust=None,
     record=None,
     return_flags=False,
+    opening_through=0,
 ):
     """Each White speed meets each Black speed. Return game and per-style side totals."""
     base, inc = g["base"], g["inc"]
@@ -116,7 +124,9 @@ def simulate(
             model, g, j + 2, entropy, legal, rng.integers(65535, size=n)
         )
         pressure = np.searchsorted(
-            (0.08, 0.30, 0.65), clock / (base + 40 * inc), side="right"
+            (0.08, 0.30, 0.65),
+            lookup_fraction(clock, base, inc, j, opening_through),
+            side="right",
         )
         raw = bands[pressure, indices]
         target = raw * factors[side]

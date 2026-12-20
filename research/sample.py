@@ -18,13 +18,17 @@ HASHES = {
 }
 TRAIN = ("60+0", "120+1", "180+0", "180+2", "300+0", "300+3", "600+0", "900+10")
 EXTRA = ("60+1", "300+2", "600+5")
+FRESH_BULLET = {
+    "07": "ee4fff08e9e88cbcc0e650487310d1e70910c103d26b9cfa572bb1a41a50300f",
+    "08": "e35e203625af153d8a1a1b6ea9de5c33d94aa6ce5682350a8a8fc361676bcb96",
+}
 
 
 def games(path, month, used, *, long_games=False, on_selected=None):
     digest = (
         "fd03d80a49fe10f770d5001c1d2b983a33e3b8fc519ba6e633e8a3c45df19733"
         if month == "11"
-        else HASHES[month]
+        else (HASHES | FRESH_BULLET)[month]
     )
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
     # The last zstd frame is deliberately truncated. Discard the last partial game.
@@ -35,6 +39,9 @@ def games(path, month, used, *, long_games=False, on_selected=None):
     quota = {c: (144 if month == "09" else 24 if c in EXTRA else 48) for c in controls}
     if month == "11":
         quota["300+2"] = 8
+    if month in FRESH_BULLET:
+        controls = ("60+0", "60+1", "120+1")
+        quota = dict.fromkeys(controls, 60)
     if long_games:
         controls = ("60+0", "180+0", "300+0", "600+0")
         quota = dict.fromkeys(controls, 6)
@@ -45,6 +52,8 @@ def games(path, month, used, *, long_games=False, on_selected=None):
         if counts == quota:
             break
         head = raw.split("\n\n")[0]
+        if month in FRESH_BULLET and not head.startswith('Rated Bullet game"'):
+            continue
         if long_games and raw.count("%clk") < 160:
             break
         if "tournament" in head.lower() or 'Title "BOT"' in head or 'FEN "' in head:

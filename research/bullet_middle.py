@@ -44,7 +44,7 @@ def adjust(line, j, label, left, raw, styled, typical, reductions=REDUCTIONS):
     return pressure_target(left, raw, chosen, base, inc, policy.start, policy.floor)
 
 
-def replay(model, line, labels, validation, reductions=None):
+def replay(model, line, labels, validation, reductions=None, *, opening_through=0):
     if reductions is None:
         reductions = (candidate_reduction(line),)
     policy = clock_policy(line)
@@ -76,6 +76,7 @@ def replay(model, line, labels, validation, reductions=None):
         adjust=target,
         record=record,
         return_flags=True,
+        opening_through=opening_through,
     )
     return summary, flags, styles, clocks, live16, low
 
