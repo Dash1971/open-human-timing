@@ -1,4 +1,4 @@
-"""Open Human Timing v3. No dependency outside the standard library."""
+"""Open Human Timing · Tempo v1. No dependency outside the standard library."""
 
 import json
 import math
@@ -22,7 +22,7 @@ def mix(row, i, w):
 class Tempo:
     def __init__(self, table):
         if table["version"] != 3:
-            raise ValueError("expected v3")
+            raise ValueError("unsupported table schema")
         self.table = table
         self.controls = [tuple(map(int, key.split("+"))) for key in table["rules"]]
 

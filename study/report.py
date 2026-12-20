@@ -86,24 +86,6 @@ if __name__ == "__main__":
             "timeline": "tempo/timeline",
         },
     )
-    tempo(
-        "tempo",
-        "Teaching a bot to spend time",
-        {
-            k: "tempo/validation/" + k
-            for k in [
-                "summary",
-                "scores",
-                "paired",
-                "phases",
-                "styles",
-                "pace",
-                "latency",
-                "pressure",
-            ]
-        }
-        | {
-            k: "tempo/" + k
-            for k in ["speed", "sensitivity", "horizon", "difficulty", "timeline"]
-        },
-    )
+    from study.tempo_report import render
+
+    render()

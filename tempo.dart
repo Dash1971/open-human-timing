@@ -1,4 +1,4 @@
-// Open Human Timing v3. All durations use seconds. No package dependencies.
+// Open Human Timing · Tempo v1. All durations use seconds. No package dependencies.
 import 'dart:math' as math;
 
 const styles = ['very-fast', 'fast', 'normal', 'slow', 'very-slow'];
@@ -34,7 +34,7 @@ class Tempo {
   final Map<String, dynamic> table;
   final _controls = <(String, int, int)>[];
   Tempo(this.table) {
-    if (table['version'] != 3) throw ArgumentError('Expected v3');
+    if (table['version'] != 3) throw ArgumentError('Unsupported table schema');
     for (final String key in table['rules'].keys) {
       final c = key.split('+').map(int.parse).toList();
       _controls.add((key, c[0] + 40 * c[1], c[1]));

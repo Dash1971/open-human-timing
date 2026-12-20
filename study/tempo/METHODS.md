@@ -1,4 +1,4 @@
-# Reproducing the Tempo v3 study
+# Reproducing the Tempo v1 study
 
 [Findings](README.md) · [Human report](../clocks.pdf) · [Model report](../tempo.pdf) · [Integration examples](PORTS.md) · [Locked comparison](PLAN.md)
 
@@ -22,12 +22,13 @@ python -m study.tempo_results test
 python -m study.tempo_results human
 python -m study.tempo_diagnostics
 python -m study.tempo_ports
+python -m study.tempo_comparison
 python -m study.report
 python -m unittest discover -s tests
 git diff --exit-code -- models/tempo.json study/tempo study/results study/clocks.html study/tempo.html
 ```
 
-We used CPython 3.12.13. The independent checkout reproduced the model, numeric CSVs, vectors and two standalone reports byte for byte. Windows line endings, library versions and machine arithmetic can affect bytes. The model SHA-256 is `2250790d32fd9541f84f3a650348181817a1d451822b7af27c4ae1e20091966f`. The evaluation data SHA-256 is `516e9629d6f358b660fbf037fb9089a97cd53d79d89372718dd8f416db554a3f`.
+We used CPython 3.12.13. The original independent checkout reproduced the model, numeric CSVs and vectors byte for byte. The launch comparison was regenerated twice with identical output. Windows line endings, library versions and machine arithmetic can affect bytes. The model SHA-256 is `2250790d32fd9541f84f3a650348181817a1d451822b7af27c4ae1e20091966f`. The evaluation data SHA-256 is `516e9629d6f358b660fbf037fb9089a97cd53d79d89372718dd8f416db554a3f`.
 
 Open `study/clocks.html` and `study/tempo.html` locally. Optional comparisons use Node 24 and Dart 3.13. To regenerate PDFs and run desktop and narrow-screen selector checks, use the existing Playwright print script with Chrome installed. PDF timestamps and CPU measurements vary.
 
@@ -39,6 +40,30 @@ node study/print.cjs clocks
 node study/print.cjs tempo
 ```
 
+## Four-way comparison
+
+[Download the comparison](comparison.csv) or run `python -m study.tempo_comparison` from the repository root. This uses the published [position inputs](positions.csv), [Mobile Maia samples](mobile.json), [timing table](../../models/tempo.json) and [Mute and Ponder measurements](../../results/comparison.csv). It reproduces all 15 rows without a neural model download.
+
+This is an additional descriptive comparison. The October 2026 positions predate the launch report and overlap the period used in earlier research. They do not constitute a new blind evaluation. The separate 2024 replay uses different games and asks how clocks evolve across a whole line. Do not combine the sample counts.
+
+- The 456 games yielded 4,558 rated positions with a positive recorded clock. The `game` column is a sequential local index. For the original position extraction follow [the pinned archive, encoder and Ponder instructions](../../REPRODUCE.md). Iterate `research.features.positions(root, "test")` in file order. Save game index, time control in seconds, zero-based ply, previous clock, material across both armies (queen 4, rook 2, minor 1), legal move count, entropy in nats from `policy` and observed seconds (previous clock plus increment minus new clock). The source clock stamps have whole-second precision.
+- At each position use the recorded remaining time. Score the raw target before any additional host delay or safety rule, keeping the built-in limits of the existing timers. Mute includes its sampled roster mixture. Mobile Maia uses one shared distribution per speed category. The standalone 23M Maia Ponder reference uses its predicted distribution over time bins. Read `raw_mean` and `raw_crps` for `current` and `ponder` in the original measurements. This is an offline benchmark. It cannot establish live app latency.
+- Tempo uses 10,000 draws per position, equally weighted over five styles, with NumPy seed 8055. Each position samples its own game and block effects to measure a marginal forecast. The full-game experiment holds those effects across turns. The comparison averages positions equally. CRPS for a distribution X and recorded time y is E|X−y| − ½E|X−X′| for independent draws X and X′. Smaller is better. Average before rounding.
+- To refresh [the Mobile Maia reference](https://github.com/Dash1971/maia-chess-android/blob/3e5635948874b6620ae0070b87c31e229d2484aa/lib/src/human_timing.dart), concatenate its unmodified timing function with the [sampling entry point](../tempo_mobile.dart). Only the library directive is omitted. Dart 3.13.7, seed 330, 65,536 draws per tier. Each group of 64 consecutive sorted draws contributes one equally weighted mean.
+
+```sh
+D=$(mktemp -d)
+curl -fsSL https://raw.githubusercontent.com/Dash1971/maia-chess-android/3e5635948874b6620ae0070b87c31e229d2484aa/lib/src/human_timing.dart -o "$D/timing.dart"
+cat study/tempo_mobile.dart > "$D/sample.dart"
+tail -n +2 "$D/timing.dart" >> "$D/sample.dart"
+dart "$D/sample.dart" > "$D/mobile.json"
+cmp "$D/mobile.json" study/tempo/mobile.json
+python -m study.tempo_comparison
+git diff --exit-code -- study/tempo/comparison.csv
+```
+
+The public name is **Tempo v1**. Historical CSV identifiers and the JSON format number are preserved to keep the original data, evaluation lock and model checksum verifiable. See [the figure source](../tempo_report.py) for row selection.
+
 ## Which games went where?
 
 The three detailed sets contain ordinary rated standard games from the [Lichess open database](https://database.lichess.org/). Each game starts from the standard position with ratings between 600 and 2600, no BOT title, usable clocks, at least 12 plies and a normal result or time forfeit. We keep the earliest eligible games within quotas from the first 16 MiB of each monthly compressed file. This can bias the sample by hour, region, rating and length. We exclude repeat handles within each year's collection. Accounts can recur across years. The older year is a temporal holdout, so this tests generalization across samples and cannot establish future performance.
@@ -46,7 +71,7 @@ The three detailed sets contain ordinary rated standard games from the [Lichess 
 | Period and code name | Games | Role and published input |
 |---|---:|---|
 | Jan–Jun 2026 · `development` | 1,219 | Fit time distributions. Use [detailed rows](../data/) in train, dev, test order with centiseconds from [Bullet](../bullet/calibration.jsonl) and [other clocks](../reserve/clocks.jsonl). Original train clocks including the extra clock-only rows define observed speed thresholds. |
-| Jan–Dec 2025 · `fresh` | 1,118 | Choose parameters. [392 Bullet lines](../bullet/fresh.jsonl) and [726 other lines](../reserve/fresh.jsonl). The name comes from earlier research. This is tuning data for v3. |
+| Jan–Dec 2025 · `fresh` | 1,118 | Choose parameters. [392 Bullet lines](../bullet/fresh.jsonl) and [726 other lines](../reserve/fresh.jsonl). The name comes from earlier research. This is tuning data for Tempo. |
 | Jan–Dec 2024 · `test` | 1,023 | [Unseen evaluation lines](evaluation.jsonl). All 12 months in order, eight slots per control per month except up to 18 for 1+1 and 220 for 5+2. We found 104 for 1+1, 55 for 5+2 and 96 for every other control. 63,463 completed timed decisions, 258 expiries and 23 disconnection claims. |
 
 The separate [86,448-game survey](../../HUMAN.md) covers two windows in September and October 2026. The [published aggregate counts](../../results/human.csv) include all the inputs used from this survey. For each control we multiply the proportion of time forfeits by the proportion confirmed as clock expiry among audited forfeits. Pool rates weight controls by game count. Players may repeat. Rebuild the counts from the [pinned prefixes](../../REPRODUCE.md#1-prepare-the-inputs) with `python -m research.human "$T" --fetch`. The detailed and survey samples have different clock mixes.
@@ -67,7 +92,7 @@ For ply index `i ≥ 2` use `max(0, (cs[i−2] − cs[i])/100 + inc)`. First mov
 
 ## Scoring and uncertainty
 
-Use [the same replay](../bullet_eval.py) for protected v2, uncapped v2, [the earlier pressure trial](../bullet/PLAN.md) on 1+1 and 2+1, and Tempo v3. All versions use the same turn draws. Index controls from zero in ascending (base, increment) order. Turn seeds are 11031 plus that index, plus 100 for tuning or 200 for evaluation. Game and block seeds are 9000 plus the index. Use NumPy default_rng. Every ordered pair of styles gets four repetitions in the final comparison. The statistical unit is the original game. There are 1,023 such units.
+Use [the same replay](../bullet_eval.py) for the earlier protected and uncapped samplers, [the earlier pressure trial](../bullet/PLAN.md) on 1+1 and 2+1, and Tempo v1. All versions use the same turn draws. Index controls from zero in ascending (base, increment) order. Turn seeds are 11031 plus that index, plus 100 for tuning or 200 for evaluation. Game and block seeds are 9000 plus the index. Use NumPy default_rng. Every ordered pair of styles gets four repetitions in the final comparison. The statistical unit is the original game. There are 1,023 such units.
 
 Bill `max(0.095067 + 0.050, target)` seconds. The protected comparison first limits the desired target to `left − 0.100`. Real processing can still exhaust a protected clock. At or beyond the deadline, terminate before awarding an increment. Without a flag, increment after each successful move. Stop at the recorded endpoint, including the original failed decision. Results measure flag risk within that horizon. A different chess move, resignation, connection or device could change it.
 
@@ -77,9 +102,9 @@ The [primary score](../tempo_score.py) averages the following errors equally, th
 * **Remaining clock.** Average Wasserstein distance in seconds after moves 10, 16 and 26 among records long enough, then divide by `40U`. This diagnostic continues the clocks separately after a flag. The expired bank stays zero and the other can keep playing. Outcome and live timing statistics stop at the first flag.
 * **Low clock and game flags.** Absolute gaps in the proportions reaching at most five seconds after a completed recorded move before increment, and expiring on either side.
 * **Flagging by pace.** Group each player by time spent through move 16 using the same 2026 control-specific quintile boundaries. Within games reaching that checkpoint, compare individual flag rates weighted by human group counts. The code skips missing groups. Assigned personalities and measured speeds answer different questions.
-* **Rhythm.** Compare correlations of consecutive same-player log(seconds + 0.2) within each phase, averaged across phases as absolute differences. Use surviving simulated paths.
+* **Consecutive moves.** Compare correlations of consecutive same-player log(seconds + 0.2) within each phase, averaged across phases as absolute differences. Use surviving simulated paths.
 
-[Paired intervals](validation/paired.csv) resample complete records within control 10,000 times with seed 67224. Keep every paired draw together. `gain` equals old absolute flag gap minus new absolute flag gap. `residual` is v3 minus human. Pointwise percentile intervals condition on these samples, parameters and random draws. There is no multiple-testing adjustment. The human report's speed intervals are descriptive binomial Wilson intervals.
+[Paired intervals](validation/paired.csv) resample complete records within control 10,000 times with seed 67224. Keep every paired draw together. `gain` equals old absolute flag gap minus new absolute flag gap. `residual` is Tempo minus human. Pointwise percentile intervals condition on these samples, parameters and random draws. There is no multiple-testing adjustment. The human report's speed intervals are descriptive binomial Wilson intervals.
 
 ## Data index
 
@@ -93,7 +118,7 @@ The [primary score](../tempo_score.py) averages the following errors equally, th
 | [Styles](validation/styles.csv), [pairings](validation/pairs.csv), [observed pace](validation/pace.csv) | Own and opposing flag probabilities, first flags by side and measured start groups. `human_side` is the overall per-side baseline, with no assumed personality. |
 | [Pressure](validation/pressure.csv), [latency](validation/latency.csv) | Counts by clock band and sensitivity to 0, 95.067, 500 or 1,000 ms processing plus 50 ms submission. |
 
-The following [additional diagnostics](../tempo_diagnostics.py) came after seeing results. No parameters changed. [Component checks](sensitivity.csv) remove both persistent weights, only the temporary block, or uncertainty on non-forced moves, or restore the reserve. [Difficulty](difficulty.csv) compares mean durations by low, medium and high uncertainty in the middlegame. Average the absolute error divided by U across all 33 control and group combinations. V3 gets 0.0744, v2 gets 0.0712 and disabling uncertainty gets 0.2970. [Speed](speed.csv) measures seconds spent through move 16. [Timeline](timeline.csv) groups successful turns by move number through move 50. These curves reflect the changing mix of games.
+The following [additional diagnostics](../tempo_diagnostics.py) came after seeing results. No parameters changed. [Component checks](sensitivity.csv) remove both persistent weights, only the temporary block, or uncertainty on non-forced moves, or restore the reserve. [Difficulty](difficulty.csv) compares mean durations by low, medium and high uncertainty in the middlegame. Average the absolute error divided by U across all 33 control and group combinations. Tempo scores 0.0744, compared with 0.2970 when uncertainty is disabled. [Speed](speed.csv) measures seconds spent through move 16. [Timeline](timeline.csv) groups successful turns by move number through move 50. These curves reflect the changing mix of games.
 
 [Endpoint sensitivity](horizon.csv) reuses [Bullet](../bullet/continuations.jsonl) and [other](../reserve/continuations.jsonl) 2025 Maia continuations solely on human flag lines. Stop at the first simulated expiry, terminal position or selected extra horizon. Zero extra moves must reproduce the original replay. The held-out score uses no synthetic continuation.
 

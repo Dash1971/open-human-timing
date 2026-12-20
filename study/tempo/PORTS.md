@@ -1,4 +1,4 @@
-# Using Tempo v3
+# Using Tempo v1
 
 [Study](README.md) · [Model](../../models/tempo.json) · [Reproduction](METHODS.md)
 
@@ -6,7 +6,7 @@ Use the same JSON table in all three implementations. Load it once. The function
 
 ## Mute Chess
 
-The [Python reference](../../tempo.py) imports the existing phase helpers from [rhythm.py](../../rhythm.py). In the Maia worker, take the legal logits before changing temperature or applying top-p. Compute entropy over their softmax and carry the scalar and legal move count with the prediction. Reuse the board for material. This needs no second inference. Keep the actual game clock and scheduling in the host. Alternatively run the [JavaScript implementation](../../tempo.mjs) with those same inputs.
+The [Python reference](../../tempo.py) uses the shared phase helpers. In the Maia worker, take the legal logits before changing temperature or applying top-p. Compute entropy over their softmax and carry the scalar and legal move count with the prediction. Reuse the board for material. This needs no second inference. Keep the actual game clock and scheduling in the host. Alternatively run the [JavaScript implementation](../../tempo.mjs) with those same inputs.
 
 ```python
 from tempo import Tempo, delay

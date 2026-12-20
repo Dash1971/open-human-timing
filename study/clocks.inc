@@ -49,7 +49,7 @@ label{font-size:14px;font-weight:600}select{margin-left:5px}
 <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2965049/">Sigman and colleagues</a> found long tails and relationships between successive response times in online chess. We test whether a simulator preserves stretches of faster and slower play.</p>
 <p><a href="https://cocosci.princeton.edu/papers/RussekThinking2025.pdf">Russek and colleagues</a> studied when extra computation pays off. Our measure of uncertainty is cheaper because it reuses Maia’s output. It cannot tell us how much extra thinking would improve a move.</p>
 <p><a href="https://arxiv.org/abs/2606.04473">ChessMimic</a> explores learned timing with recent moves and clock information. We use a small lookup table to keep the timing step independent of a second network.</p>
-<div class="note"><b>Design implication</b> &nbsp; Let a bot have a usual pace, a temporary change of rhythm and a fresh decision on each turn. Test the whole distribution as well as the final result.</div>
+<div class="note"><b>Design implication</b> &nbsp; Let a bot have a usual pace, a temporary change of pace and a fresh decision on each turn. Test the whole distribution as well as the final result.</div>
 </article>
 <script>
 @@TIMELINE@@

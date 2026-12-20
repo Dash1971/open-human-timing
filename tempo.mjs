@@ -1,4 +1,4 @@
-// Open Human Timing v3. All times in seconds. No engine, file or package dependency.
+// Open Human Timing · Tempo v1. All times in seconds. No engine, file or package dependency.
 export const styles = ['very-fast','fast','normal','slow','very-slow'];
 
 function upper(xs,x) {
@@ -24,7 +24,7 @@ function mix(row,x) {
 
 export class Tempo {
   constructor(table){
-    if(table.version!==3) throw new RangeError('Expected v3');
+    if(table.version!==3) throw new RangeError('Unsupported table schema');
     this.table=table;
     this.controls=Object.keys(table.rules).map(key=>{
       const [base,inc]=key.split('+').map(Number);
