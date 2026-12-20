@@ -43,3 +43,17 @@ export function wait(seconds, left, elapsed, submit = .05, reserve = .1) {
     throw new RangeError('Invalid clock or cost');
   return Math.max(0, Math.min(seconds, left-reserve) - elapsed - submit);
 }
+
+/** Optional study correction for an existing valid v2 target, before wait(). */
+export function bulletTrial(seconds, {base, inc, left, ply, legal}) {
+  if (ply < 32 || legal <= 1 || left <= 0) return seconds;
+  let limit, extra;
+  if (base === 60 && inc === 0) {
+    limit = 3;
+    extra = .30 * seconds;
+  } else if (inc === 1 && (base === 60 || base === 120)) {
+    limit = base === 60 ? 6 : 8;
+    extra = (base === 60 ? .60 : .30) * Math.min(1, seconds / .4);
+  } else return seconds;
+  return seconds + Math.min(1, Math.max(0, (limit - left) / 2)) * extra;
+}

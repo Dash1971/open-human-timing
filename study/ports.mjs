@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {target, wait} from '../rhythm.mjs';
+import {target, wait, bulletTrial} from '../rhythm.mjs';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const table = read('models/rhythm.json');
@@ -10,6 +10,10 @@ for (const [input, seconds, delay] of tests) {
   assert.ok(Math.abs(actual - seconds) < 1e-8);
   assert.ok(Math.abs(wait(actual, input.left, .095067) - delay) < 1e-8);
 }
+const pressure = read('study/bullet/cases.json');
+for (const [input, expected] of pressure)
+  assert.ok(Math.abs(bulletTrial(input.seconds, input) - expected) < 1e-8);
+console.log(pressure.length, 'Bullet pressure checks passed');
 const timings = [];
 let total;
 for (let r = 0; r < 6; ++r) {

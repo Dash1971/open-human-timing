@@ -6,8 +6,9 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
 from study.collect import collect
-from study.fit import games, DATA
+from study.fit import DATA, games
 
 FRESH = [f"2025-{m:02}" for m in (3, 6, 9, 12, 1, 2, 4, 5, 7, 8, 10, 11)]
 OLD = [f"{m:02}" for m in range(1, 7)]

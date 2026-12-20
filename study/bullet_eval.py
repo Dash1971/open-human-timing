@@ -1,7 +1,9 @@
 """Paired Bullet pressure checks using public centisecond readings."""
 
 import json
+
 import numpy as np
+
 from study.bullet_data import DIR, TC, games
 from study.replay import Batch
 from study.score import MODEL
@@ -210,7 +212,22 @@ def search():
     with (DIR / "grid.csv").open("w") as out:
         w = csv.writer(out, lineterminator="\n")
         w.writerow(
-            "control rule value limit human_flag bot_flag human_low bot_low human_under5 expected_under5 expected_total w1 sd_error clock_w1".split()
+            [
+                "control",
+                "rule",
+                "value",
+                "limit",
+                "human_flag",
+                "bot_flag",
+                "human_low",
+                "bot_low",
+                "human_under5",
+                "expected_under5",
+                "expected_total",
+                "w1",
+                "sd_error",
+                "clock_w1",
+            ]
         )
         for b in groups("calibration"):
             configs = [BASE] + [

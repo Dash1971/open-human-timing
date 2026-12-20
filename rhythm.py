@@ -108,3 +108,17 @@ def wait(target, left, elapsed, submit=0.05, reserve=0.1):
     ):
         raise ValueError("invalid clock or cost")
     return max(0.0, min(target, left - reserve) - elapsed - submit)
+
+
+def bullet_trial(seconds, *, base, inc, left, ply, legal):
+    """Optional study correction for an existing valid v2 target, before wait()."""
+    if ply < 32 or legal <= 1 or left <= 0:
+        return seconds
+    if base == 60 and inc == 0:
+        limit, extra = 3, 0.30 * seconds
+    elif inc == 1 and base in (60, 120):
+        limit, amount = (6, 0.60) if base == 60 else (8, 0.30)
+        extra = amount * min(1.0, seconds / 0.4)
+    else:
+        return seconds
+    return seconds + min(1.0, max(0.0, (limit - left) / 2)) * extra

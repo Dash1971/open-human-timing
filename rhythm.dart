@@ -125,3 +125,26 @@ double wait(
   }
   return math.max(0.0, math.min(seconds, left - reserve) - elapsed - submit);
 }
+
+/// Optional study correction for an existing valid v2 target, before wait().
+double bulletTrial(
+  double seconds, {
+  required double base,
+  required double inc,
+  required double left,
+  required int ply,
+  required int legal,
+}) {
+  if (ply < 32 || legal <= 1 || left <= 0) return seconds;
+  final double limit, extra;
+  if (base == 60 && inc == 0) {
+    limit = 3;
+    extra = .30 * seconds;
+  } else if (inc == 1 && (base == 60 || base == 120)) {
+    limit = base == 60 ? 6 : 8;
+    extra = (base == 60 ? .60 : .30) * math.min(1.0, seconds / .4);
+  } else {
+    return seconds;
+  }
+  return seconds + ((limit - left) / 2).clamp(0.0, 1.0) * extra;
+}

@@ -14,6 +14,12 @@ The new 73 KB table improved the combined score on 405 unseen games by **26.6%**
 
 Use the shared [v2 table](models/rhythm.json) in [JavaScript](rhythm.mjs), [Dart](rhythm.dart) or [Python](rhythm.py). The [integration examples](study/README.md#use-the-model) cover the five speed settings and elapsed time. For interactive charts, download [the human study](study/human.html) and [the model study](study/model.html) using GitHub’s raw file download and open them locally. These files work offline.
 
+## Bullet under pressure
+
+[Illustrated follow-up](study/bullet.pdf) · [Interactive charts](study/bullet.html) · [Results, code and data](study/bullet/)
+
+A follow-up on 392 fresh games tests whether v2 moves too quickly under time pressure. In 1+1 the optional trial reduced the flag-rate gap by 9.9 percentage points on fixed lines. It improved the distribution of move times and changed error in their standard deviation by 1.5 ms. This comparison allows natural clock expiry. With a 100 ms reserve and fixed 95 ms processing, neither version flagged in 1+1. The study also follows 166 clock-loss positions beyond the original ending using Maia moves. All default settings are unchanged.
+
 ## Earlier experiments with v1
 
 **First offline trial** · 4,558 decisions in 456 held-out games · 11 time controls

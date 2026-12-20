@@ -1,4 +1,4 @@
-"""Build the two self-contained reports from checked-in summaries."""
+"""Build the self-contained reports from checked-in summaries."""
 
 import csv
 import json
@@ -9,13 +9,20 @@ HERE = Path(__file__).parent
 
 def build(name, files):
     data = {}
+    folder = "bullet" if name == "bullet" else "results"
     for key in files.split():
-        with (HERE / "results" / f"{key}.csv").open() as f:
+        with (HERE / folder / f"{key}.csv").open() as f:
             rows = list(csv.DictReader(f))
             if key.startswith("test-") and key != "test-summary":
                 rows = [r for r in rows if r["mode"] in ("model", "reserve", "earlier")]
+            if name == "bullet":
+                rows = [r for r in rows if r.get("split", "fresh") == "fresh"]
             data[key] = rows
     html = (HERE / "template.html").read_text()
+    if name == "bullet":
+        html = html.replace("January–June 2026", "2025 validation sample").replace(
+            "@@TITLE@@", "Bullet under pressure"
+        )
     html = html.replace(
         "@@TITLE@@",
         "How chess players spend time"
@@ -36,3 +43,4 @@ if __name__ == "__main__":
         "model",
         "test-summary test-controls test-turns test-clocks speed-check flag-check",
     )
+    build("bullet", "summary pressure paired styles phases continuation")

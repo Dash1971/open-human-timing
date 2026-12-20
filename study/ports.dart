@@ -26,6 +26,21 @@ void main() {
     if ((seconds - row[1]).abs() > 1e-8 || (delay - row[2]).abs() > 1e-8)
       throw StateError('Port mismatch: $row');
   }
+  final List<dynamic> pressure = read('study/bullet/cases.json');
+  for (final row in pressure) {
+    final v = row[0];
+    final value = bulletTrial(
+      v['seconds'].toDouble(),
+      base: v['base'].toDouble(),
+      inc: v['inc'].toDouble(),
+      left: v['left'].toDouble(),
+      ply: v['ply'],
+      legal: v['legal'],
+    );
+    if ((value - row[1]).abs() > 1e-8)
+      throw StateError('Pressure mismatch: $row');
+  }
+  print('${pressure.length} Bullet pressure checks passed');
   final times = <double>[];
   double total = 0;
   for (var r = 0; r < 6; r++) {
