@@ -18,17 +18,30 @@ from research.sample import EXTRA, TRAIN
 CONTROLS = TRAIN + EXTRA
 
 
-def collect(root, month):
+def collect(root, month, *, bullet=False, previous=None, record_ids=False):
     src = root / f"{month}.zst"
     assert src.stat().st_size == 16777216
     digest = hashlib.sha256(src.read_bytes()).hexdigest()
     print(month, digest, flush=True)
     checks = Path("study/data/archives.csv")
-    if checks.exists():
+    if checks.exists() and not bullet:
         with checks.open() as f:
             assert dict(csv.reader(f))[month] == digest
-    prev = root / f"{int(month) - 1:02d}-players"
-    used = set(prev.read_text().splitlines()) if month != "01" else set()
+    if not bullet and month != "01":
+        previous = f"{int(month) - 1:02d}"
+    used = (
+        set((root / f"{previous}-players").read_text().splitlines())
+        if previous
+        else set()
+    )
+    limits = (
+        {"60+0": 30, "60+1": 60, "120+1": 30}
+        if bullet
+        else dict.fromkeys(CONTROLS, 220)
+    )
+    if bullet and int(month[-2:]) % 3:
+        limits = {"60+1": 24}
+    ids = []
     data = subprocess.run(["zstd", "-dc", src], capture_output=True, check=False).stdout
     rows = []
     keys = []
@@ -41,8 +54,8 @@ def collect(root, month):
         h = dict(re.findall(r'\[(\w+) "([^"]*)"\]', head))
         tc = h.get("TimeControl")
         if (
-            tc not in CONTROLS
-            or counts[tc] >= 220
+            tc not in limits
+            or counts[tc] >= limits[tc]
             or "FEN" in h
             or h.get("Termination") not in ("Normal", "Time forfeit")
             or h.get("Result") == "*"
@@ -78,7 +91,7 @@ def collect(root, month):
             "ratings": [int(h[c + "Elo"]) for c in colors],
             "clocks": clocks,
         }
-        if counts[tc] < 20:
+        if bullet or counts[tc] < 20:
             parsed = chess.pgn.read_game(io.StringIO('[Event "' + raw))
             moves = [m.uci() for m in parsed.mainline_moves()]
             if (
@@ -87,6 +100,8 @@ def collect(root, month):
                 or clocks != [n.clock() for n in parsed.mainline()]
             ):
                 continue
+            if bullet or record_ids:
+                ids.append(h["Site"].split("/")[-1])
             keys.append(
                 h["Site"].split("/")[-1] if h["Termination"] == "Time forfeit" else None
             )
@@ -95,6 +110,8 @@ def collect(root, month):
             extra.append(row)
         used.update(players)
         counts[tc] += 1
+    if bullet or record_ids:
+        (root / f"{month}-ids.json").write_text(json.dumps(ids))
     print(month, counts, len(rows), len(extra), flush=True)
     (root / f"{month}-players").write_text("\n".join(sorted(used)))
     for suffix, content in (("", rows), ("-keys", keys), ("-extra", extra)):
