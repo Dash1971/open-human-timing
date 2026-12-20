@@ -121,7 +121,7 @@ def simulate(
         raw = bands[pressure, indices]
         target = raw * factors[side]
         if adjust is not None:
-            target = adjust(clock, raw, target)
+            target = adjust(j, clock, raw, target)
         spent = charge(clock, target, cap, fraction, reserve, cost, excess)
         previous_low = (j >= 2) & (clock - inc <= 5)
         remaining = clock - spent

@@ -42,7 +42,7 @@ Slow and Very Slow occupy 40% of the seats and account for **91.1%** of adaptive
 
 We also hid the configured labels and grouped both humans and bots by the time they actually spent on their first five timed turns. The two slowest opening groups accounted for 50.4% of human flags and 88.4% of adaptive flags. They occupied 43.5% and 53.0% of the respective seats. The fastest opening group flagged on 8.3% of human sides versus 0.5% of adaptive sides. The gap persists even when both sets are classified in the same way.
 
-**Next experiment.** Keep a distinct opening pace, then test a weaker personality effect through the middlegame. A bot that habitually moves very fast rarely reaches the threshold where an emergency adjustment can matter. It should still be able to invest time in difficult decisions. Check that idea on fresh games before considering any change to live timing.
+**Follow-up.** The [phase and difficulty experiment](PHASE.md) keeps opening pace distinct and tests a weaker personality effect later. A bot that habitually moves very fast rarely reaches the threshold where an emergency adjustment can matter. It should still be able to invest time in difficult decisions.
 
 ## Cross-check against the 86,448-game reference
 

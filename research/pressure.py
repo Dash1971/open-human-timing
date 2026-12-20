@@ -67,12 +67,22 @@ def pressure_target(clock, raw, target, base, inc, start, floor):
 
 
 def replay(
-    model, game, policies, validation, cost=COST, record=None, return_flags=False
+    model,
+    game,
+    policies,
+    validation,
+    cost=COST,
+    record=None,
+    return_flags=False,
+    *,
+    modulate=None,
 ):
     start = np.array([p.start for p in policies])[:, None]
     floor = np.array([p.floor for p in policies])[:, None]
 
-    def adjust(clock, raw, target):
+    def adjust(j, clock, raw, target):
+        if modulate is not None:
+            target = modulate(j, raw, target)
         return pressure_target(
             clock, raw, target, game["base"], game["inc"], start, floor
         )

@@ -24,6 +24,8 @@ Enhanced Lookup captured **92% of Ponder’s measured gain** with a **26,018-byt
 
 [Adaptive time pressure](PRESSURE.md) tests whether the five personalities should speed up as their clocks run down. Starting late helps the slowest bots, though the overall timing fit remains close to the simpler fixed alternative.
 
+[Personality by phase and difficulty](PHASE.md) keeps the 10% pressure rule and tests how much speed should vary after the opening. Fast bots took longer over uncertain middlegame moves, but the slowest bots still accounted for most flags.
+
 ## Try a personality
 
 Python 3.10+ and the standard library are enough for the demo and runtime. Run these from the repository root.
